@@ -9,7 +9,7 @@
 Scans a workspace directory tree, scores each script by how "tool-worthy" it is (has a shebang, version header, purpose block, few git commits = buried in the wrong repo), and outputs a ranked report with suggested `git-filter-repo` extraction commands for anything with history worth preserving.
 
 > *"You don't lose your tools — you just forget where you put them."*
-
+![image: infographic cheatsheet](Pickaxe-v0.4-cheatsheet.png)
 ---
 
 ## Prerequisites
