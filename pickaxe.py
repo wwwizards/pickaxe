@@ -1792,4 +1792,11 @@ def main():
 
 
 if __name__ == '__main__':
+    # Keep the caller's encoding. Escape characters the redirected stream
+    # cannot represent rather than crashing while reporting a result.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty():
+            reconfigure = getattr(stream, 'reconfigure', None)
+            if reconfigure is not None:
+                reconfigure(errors='backslashreplace')
     main()
