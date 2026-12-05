@@ -1496,3 +1496,33 @@ class TestDeliverInstructionRollup:
         )
         assert result.returncode != 0
 
+
+
+def test_scan_save_with_redirected_legacy_encoding(tmp_path):
+    child = tmp_path / "extracted"
+    child.mkdir()
+    for root in (tmp_path, child):
+        subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(child), "remote", "add", "origin", "https://example.test/extracted.git"],
+        check=True, capture_output=True,
+    )
+    (child / "tool.py").write_text("print('hello')\n", encoding="utf-8")
+    env = dict(os.environ)
+    env.pop("PYTHONIOENCODING", None)
+    # Emulate Windows' redirected ANSI streams on every test platform.
+    wrapper = (
+        "import runpy, sys; "
+        "sys.stdout.reconfigure(encoding='cp1252', errors='strict'); "
+        "sys.stderr.reconfigure(encoding='cp1252', errors='strict'); "
+        "runpy.run_path(sys.argv.pop(1), run_name='__main__')"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", wrapper, os.path.join(HERE, "pickaxe.py"),
+         "scan", str(tmp_path), "--all", "--save"],
+        capture_output=True, env=env,
+    )
+    assert result.returncode == 0, result.stderr.decode("cp1252")
+    assert b"[extracted " in result.stdout
+    assert b"session event saved " in result.stderr
+    assert b"UnicodeEncodeError" not in result.stderr
